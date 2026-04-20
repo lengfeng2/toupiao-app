@@ -235,7 +235,7 @@
             <el-col :xs="12" :sm="6">
               <div class="stat-card">
                 <div class="stat-icon" style="background: #e6a23c;">
-                  <el-icon size="32"><TrendCharts /></el-icon>
+                  <el-icon size="32"><Document /></el-icon>
                 </div>
                 <div class="stat-content">
                   <div class="stat-value">{{ avgVotes }}</div>
@@ -246,7 +246,7 @@
             <el-col :xs="12" :sm="6">
               <div class="stat-card">
                 <div class="stat-icon" style="background: #f56c6c;">
-                  <el-icon size="32"><Trophy /></el-icon>
+                  <el-icon size="32"><Medal /></el-icon>
                 </div>
                 <div class="stat-content">
                   <div class="stat-value">{{ maxVotes }}</div>
@@ -332,7 +332,7 @@ import { ref, computed, onMounted, reactive } from 'vue'
 import { useVoteStore } from '@/stores/vote'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { 
-  Plus, UploadFilled, User, CircleCheck, TrendCharts, Trophy 
+  Plus, UploadFilled, User, CircleCheck, Document, Medal
 } from '@element-plus/icons-vue'
 
 const store = useVoteStore()

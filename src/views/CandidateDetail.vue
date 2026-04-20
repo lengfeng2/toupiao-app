@@ -84,10 +84,12 @@
           </template>
           <div class="share-content">
             <p class="share-tip">扫描下方二维码，为 {{ candidate.name }} 投票！</p>
-            <div class="qrcode-placeholder">
-              <el-icon size="80"><Picture /></el-icon>
-              <p>二维码区域</p>
-              <p class="tip-text">（实际项目中可集成二维码生成库）</p>
+            <div class="qrcode-container">
+              <img v-if="qrcodeUrl" :src="qrcodeUrl" alt="二维码" class="qrcode-image" />
+              <div v-else class="qrcode-loading">
+                <el-icon class="is-loading" size="40"><Loading /></el-icon>
+                <p>生成二维码中...</p>
+              </div>
             </div>
             <div class="share-links">
               <el-button type="primary" plain circle title="微信分享">
@@ -113,11 +115,12 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useVoteStore } from '@/stores/vote'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { CircleCheck, Share, Picture, ChatDotRound, Connection, Link } from '@element-plus/icons-vue'
+import { CircleCheck, Share, Picture, ChatDotRound, Connection, Link, Loading } from '@element-plus/icons-vue'
+import QRCode from 'qrcode'
 
 const route = useRoute()
 const router = useRouter()
@@ -125,6 +128,7 @@ const store = useVoteStore()
 
 const candidate = ref(null)
 const isVoting = ref(false)
+const qrcodeUrl = ref('')
 
 const ranking = computed(() => {
   if (!candidate.value) return 0
@@ -194,6 +198,32 @@ const copyLink = () => {
     ElMessage.error('复制失败，请手动复制链接')
   })
 }
+
+const generateQRCode = async () => {
+  if (!candidate.value) return
+  
+  try {
+    const shareUrl = `${window.location.origin}/candidate/${candidate.value.id}`
+    const qrcodeDataUrl = await QRCode.toDataURL(shareUrl, {
+      width: 180,
+      margin: 2,
+      color: {
+        dark: '#000000',
+        light: '#ffffff'
+      }
+    })
+    qrcodeUrl.value = qrcodeDataUrl
+  } catch (error) {
+    console.error('生成二维码失败:', error)
+    ElMessage.error('生成二维码失败')
+  }
+}
+
+watch(candidate, (newCandidate) => {
+  if (newCandidate) {
+    generateQRCode()
+  }
+})
 
 onMounted(() => {
   store.init()
@@ -301,10 +331,29 @@ onMounted(() => {
   margin-bottom: 20px;
 }
 
-.qrcode-placeholder {
+.qrcode-container {
   width: 180px;
   height: 180px;
   margin: 0 auto 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.qrcode-image {
+  width: 180px;
+  height: 180px;
+  object-fit: contain;
+  border: 2px solid #ebeef5;
+  border-radius: 8px;
+  padding: 10px;
+  background: white;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+
+.qrcode-loading {
+  width: 180px;
+  height: 180px;
   border: 2px dashed #dcdfe6;
   border-radius: 8px;
   display: flex;
@@ -312,6 +361,11 @@ onMounted(() => {
   justify-content: center;
   align-items: center;
   color: #909399;
+}
+
+.qrcode-loading p {
+  margin-top: 10px;
+  font-size: 14px;
 }
 
 .tip-text {

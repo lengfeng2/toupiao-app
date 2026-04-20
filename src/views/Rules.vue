@@ -133,7 +133,7 @@
         </el-col>
         <el-col :xs="12" :sm="6">
           <div class="stat-box">
-            <el-icon size="40" color="#f56c6c"><Award /></el-icon>
+            <el-icon size="40" color="#f56c6c"><Medal /></el-icon>
             <div class="stat-text">
               <span class="stat-value">10</span>
               <span class="stat-label">最终名额</span>
@@ -150,7 +150,7 @@ import { computed, ref, onMounted } from 'vue'
 import { useVoteStore } from '@/stores/vote'
 import { 
   CircleCheckFilled, Star, Phone, Message, Location, 
-  User, CircleCheck, Clock, Award 
+  User, CircleCheck, Clock, Medal
 } from '@element-plus/icons-vue'
 
 const store = useVoteStore()
